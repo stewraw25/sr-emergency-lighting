@@ -20,11 +20,12 @@ Open:
 
 **https://stewraw25.github.io/sr-emergency-lighting/**
 
-Then **Share → Add to Home Screen**. It runs full screen and works with no signal —
-everything is stored on the phone.
+Then **Share → Add to Home Screen**. It runs full screen. Checks are saved on the phone and
+sync when you have signal.
 
 The round (sites, isolation notes, outstanding faults) is pre-loaded. First open
-shows all 10 Wingetts sites ready to check.
+shows all 10 Wingetts sites ready to check (once you have signed in, the shared record replaces this
+starter data).
 
 ## What it does
 
@@ -35,7 +36,9 @@ shows all 10 Wingetts sites ready to check.
 - On-screen signature, then a branded PDF ready to email the managing agent
 - Back up and restore your data as a file
 
-## Privacy
+## Where your data lives
 
-No accounts, no servers, no tracking. Check results stay in the browser on the
-phone they were entered on. Back up regularly from **Menu → Back up data**.
+Sign in with your name and password (the same login as the SR Holiday Tracker). Your checks are saved on
+the phone first, so the app keeps working with no signal, and are then synced to the SR Firebase database
+(`sr-lighting/v1`, the same project as the holiday tracker) so the office and every engineer see the same
+round. Only signed-in staff can read or write it. Back up regularly from **Menu → Back up data**.

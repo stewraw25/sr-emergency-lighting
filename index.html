@@ -496,6 +496,12 @@ function signIn(email,password){
       authTok=d.idToken; authRefresh=d.refreshToken;
       authExp=Date.now()+((+d.expiresIn||3600)-120)*1000; signedIn=true; saveSession(); return d; });
 }
+/* Only a real "your sign-in is no longer valid" answer from Firebase should sign someone out.
+   No signal / a timeout / a server hiccup must keep the saved sign-in so the app opens offline. */
+function authRejected(e){
+  return /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|MISSING_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND|CREDENTIAL_MISMATCH/
+    .test(String(e&&e.message||""));
+}
 function refreshAuth(){
   if(!authRefresh) return Promise.reject(new Error("NO_SESSION"));
   if(authPending) return authPending;
@@ -505,7 +511,7 @@ function refreshAuth(){
    .then(function(d){ authTok=d.id_token; authRefresh=d.refresh_token;
       authExp=Date.now()+((+d.expires_in||3600)-120)*1000; signedIn=true; saveSession();
       authPending=null; return authTok; })
-   .catch(function(e){ authPending=null; if(authRefresh===tried) clearSession(); throw e; });
+   .catch(function(e){ authPending=null; if(authRefresh===tried&&authRejected(e)) clearSession(); throw e; });
   return authPending;
 }
 function getToken(){ return (authTok&&authExp>Date.now())?Promise.resolve(authTok):refreshAuth(); }
@@ -516,7 +522,14 @@ function sendReset(email){
 }
 function queueGet(){ try{ return JSON.parse(localStorage.getItem(QKEY)||"[]"); }catch(e){ return []; } }
 function queuePut(q){ try{ localStorage.setItem(QKEY,JSON.stringify(q.slice(-60))); }catch(e){} }
-function queueAdd(op){ var q=queueGet(); q.push(op); queuePut(q); }
+function isRootPut(op){ return op&&op.m==="PUT"&&op.p===""; }
+/* Only the newest whole-record write matters, so keep just one: this stops the queue growing a full copy
+   (photos and all) on every offline save until the phone's storage fills and the queue is silently dropped. */
+function queueAdd(op){
+  var q=queueGet();
+  if(isRootPut(op)) q=q.filter(function(x){ return !isRootPut(x); });
+  q.push(op); queuePut(q);
+}
 function send(method,path,body){
   var o={method:method,headers:{"Content-Type":"application/json"}};
   if(body!==undefined) o.body=JSON.stringify(body);
@@ -532,8 +545,11 @@ function cloudSend(method,path,body){
 function queueFlush(){
   var q=queueGet(); if(!q.length) return Promise.resolve();
   queuePut([]);
-  return q.reduce(function(c,op){ return c.then(function(){ return send(op.m,op.p,op.b); }); },Promise.resolve())
-   .catch(function(){ q.forEach(queueAdd); setCloud(false); });
+  return q.reduce(function(c,op){ return c.then(function(){
+      return send(op.m,op.p,isRootPut(op)?snapshot():op.b); }); },Promise.resolve())
+   .catch(function(){
+      q.forEach(function(op){ if(isRootPut(op)&&queueGet().some(isRootPut)) return; queueAdd(op); });
+      setCloud(false); });
 }
 function normalise(){
   if(!db.sites) db.sites=[];
@@ -1442,7 +1458,10 @@ function doLogin(){
   er.classList.remove("on"); btn.disabled=true; btn.textContent="Signing in…";
   signIn(email,pw).then(function(){
     btn.disabled=false; btn.textContent="Sign in";
-    db.engineer=name; save();
+    db.engineer=name;
+    /* No save() here: that would upload this phone's copy (a brand-new phone holds only the starter data)
+       over the office record before cloudBoot has pulled it down. */
+    try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){}
     document.getElementById("login").style.display="none";
     document.getElementById("app").style.display="block";
     document.getElementById("pw").value="";
@@ -1477,7 +1496,20 @@ function bootApp(){
       document.getElementById("login").style.display="none";
       document.getElementById("app").style.display="block";
       render(); cloudBoot();
-    }).catch(function(){});
+    }).catch(function(e){
+      if(authRejected(e)) return;           /* sign-in genuinely expired: stay on the sign-in screen */
+      /* No signal: open the app from the data on the phone and keep trying to reach the cloud. */
+      signedIn=true; setCloud(false);
+      document.getElementById("login").style.display="none";
+      document.getElementById("app").style.display="block";
+      render();
+      (function retry(){
+        refreshAuth().then(function(){ cloudBoot(); },function(err){
+          if(authRejected(err)){ signOut(); return; }
+          setTimeout(retry,20000);
+        });
+      })();
+    });
   }
   render();
 }
