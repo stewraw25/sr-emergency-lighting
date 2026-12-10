@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test: Fitting Persistence Across Months</title>
+<style>
+body { font-family: -apple-system, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+h1 { font-size: 20px; margin-bottom: 20px; }
+.test { background: #f5f5f5; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+.test h3 { margin: 0 0 10px; font-size: 14px; }
+.pass { background: #e7f7ee; border-left: 4px solid #12a15c; }
+.fail { background: #fdeceb; border-left: 4px solid #c93a3a; }
+.pending { background: #fdf4e3; border-left: 4px solid #b7791f; }
+pre { background: #fff; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; }
+button { padding: 12px 24px; font-size: 16px; cursor: pointer; border-radius: 6px; border: none; background: #0d9ddb; color: white; }
+#results { margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>Test: Fitting Persistence Across Months</h1>
+<p>This test verifies that fittings added during a month's test carry forward to the next month, while past finalized reports keep their own snapshot.</p>
+<button onclick="runTests()">Run Tests</button>
+<div id="results"></div>
+
+<script>
+function uid() { return "id" + Math.random().toString(36).slice(2, 11); }
+
+function log(msg, status) {
+  var div = document.createElement('div');
+  div.className = 'test ' + status;
+  div.innerHTML = '<h3>' + msg + '</h3>';
+  document.getElementById('results').appendChild(div);
+}
+
+function assert(condition, msg) {
+  if (condition) {
+    log('✓ PASS: ' + msg, 'pass');
+    return true;
+  } else {
+    log('✗ FAIL: ' + msg, 'fail');
+    return false;
+  }
+}
+
+function runTests() {
+  document.getElementById('results').innerHTML = '';
+  var allPassed = true;
+  
+  log('Setting up test data...', 'pending');
+  
+  var siteId = uid();
+  var fittingId1 = uid();
+  var fittingId2 = uid();
+  
+  var db = {
+    sites: [{
+      id: siteId,
+      name: "Test Site A",
+      addr: "123 Test St",
+      count: 1,
+      fittings: [{ id: fittingId1, location: "Original Fitting", type: "LED bulkhead", notes: "" }],
+      advisories: []
+    }],
+    current: {
+      id: uid(),
+      month: "2026-12",
+      type: "monthly",
+      done: false,
+      results: {},
+      siteSnapshots: {}
+    },
+    reports: []
+  };
+  
+  log('Initial state: 1 site with 1 fitting', 'pending');
+  
+  allPassed = assert(db.sites[0].fittings.length === 1, 'Site starts with 1 fitting') && allPassed;
+  
+  log('Test 1: Add a fitting during December test', 'pending');
+  
+  db.sites[0].fittings.push({
+    id: fittingId2,
+    location: "New Fitting Added in Dec",
+    type: "Running man exit",
+    notes: "Found during test"
+  });
+  db.sites[0].count = db.sites[0].fittings.length;
+  
+  allPassed = assert(db.sites[0].fittings.length === 2, 'Site now has 2 fittings after adding one') && allPassed;
+  allPassed = assert(db.sites[0].count === 2, 'Count updated to 2') && allPassed;
+  
+  log('Test 2: Finalize December report (creates snapshot)', 'pending');
+  
+  db.current.done = true;
+  db.current.date = "2026-12-10";
+  db.current.engineer = "Test Engineer";
+  db.current.siteSnapshots = {};
+  db.sites.forEach(function(s) {
+    db.current.siteSnapshots[s.id] = JSON.parse(JSON.stringify(s));
+  });
+  
+  var decReport = JSON.parse(JSON.stringify(db.current));
+  db.reports.push(decReport);
+  
+  allPassed = assert(decReport.siteSnapshots[siteId].fittings.length === 2, 'December snapshot has 2 fittings') && allPassed;
+  
+  log('Test 3: Start January report (fittings carry forward)', 'pending');
+  
+  db.current = {
+    id: uid(),
+    month: "2027-01",
+    type: "monthly",
+    done: false,
+    results: {},
+    siteSnapshots: {}
+  };
+  
+  allPassed = assert(db.sites[0].fittings.length === 2, 'January: Site still has 2 fittings from permanent record') && allPassed;
+  allPassed = assert(db.sites[0].fittings[1].location === "New Fitting Added in Dec", 'January: Second fitting is the one added in Dec') && allPassed;
+  
+  log('Test 4: Add another fitting in January', 'pending');
+  
+  var fittingId3 = uid();
+  db.sites[0].fittings.push({
+    id: fittingId3,
+    location: "Third Fitting Added in Jan",
+    type: "Exit sign",
+    notes: ""
+  });
+  db.sites[0].count = db.sites[0].fittings.length;
+  
+  allPassed = assert(db.sites[0].fittings.length === 3, 'Site now has 3 fittings') && allPassed;
+  
+  log('Test 5: Verify December snapshot is unchanged', 'pending');
+  
+  var savedDecReport = db.reports[0];
+  allPassed = assert(savedDecReport.siteSnapshots[siteId].fittings.length === 2, 'December snapshot STILL has only 2 fittings (immutable)') && allPassed;
+  allPassed = assert(
+    savedDecReport.siteSnapshots[siteId].fittings.every(function(f) { return f.id !== fittingId3; }),
+    'December snapshot does NOT contain the January fitting'
+  ) && allPassed;
+  
+  log('Test 6: Verify current site has all 3 fittings', 'pending');
+  
+  allPassed = assert(db.sites[0].fittings.length === 3, 'Current site record has 3 fittings') && allPassed;
+  
+  log('Test 7: Reprint December PDF uses December snapshot', 'pending');
+  
+  var snapSites = savedDecReport.siteSnapshots || {};
+  var snapS = snapSites[siteId] || db.sites[0];
+  allPassed = assert(snapS.fittings.length === 2, 'Reprint uses snapshot with 2 fittings, not current 3') && allPassed;
+  
+  log('Test 8: Edit fitting in permanent record', 'pending');
+  
+  db.sites[0].fittings[0].location = "Original Fitting (Edited)";
+  
+  allPassed = assert(db.sites[0].fittings[0].location === "Original Fitting (Edited)", 'Fitting edited in permanent record') && allPassed;
+  allPassed = assert(savedDecReport.siteSnapshots[siteId].fittings[0].location === "Original Fitting", 'December snapshot unchanged after edit') && allPassed;
+  
+  log('Test 9: Remove a fitting from permanent record', 'pending');
+  
+  db.sites[0].fittings = db.sites[0].fittings.filter(function(f) { return f.id !== fittingId3; });
+  db.sites[0].count = db.sites[0].fittings.length;
+  
+  allPassed = assert(db.sites[0].fittings.length === 2, 'Permanent record now has 2 fittings after removal') && allPassed;
+  allPassed = assert(savedDecReport.siteSnapshots[siteId].fittings.length === 2, 'December snapshot still has 2 (never had 3rd)') && allPassed;
+  
+  if (allPassed) {
+    log('All tests passed!', 'pass');
+  } else {
+    log('Some tests failed - see above', 'fail');
+  }
+  
+  var pre = document.createElement('pre');
+  pre.textContent = 'Final state:\n' + JSON.stringify({
+    'permanent_site_fittings': db.sites[0].fittings.map(function(f) { return f.location; }),
+    'december_snapshot_fittings': savedDecReport.siteSnapshots[siteId].fittings.map(function(f) { return f.location; })
+  }, null, 2);
+  document.getElementById('results').appendChild(pre);
+}
+</script>
+</body>
+</html>

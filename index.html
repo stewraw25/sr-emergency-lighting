@@ -138,6 +138,26 @@ width:100%;height:170px;display:block}
 .t-b{background:var(--bad-bg);color:var(--bad)}
 .hist{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;
 margin-bottom:10px;box-shadow:var(--sh)}
+.dash-report{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.dash-report:last-child{margin-bottom:0}
+.dash-report .dr-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dash-report .dr-month{font-size:16px;font-weight:750;flex:1}
+.dash-report .dr-status{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.dash-report .dr-status.signed{background:var(--ok-bg);color:var(--ok)}
+.dash-report .dr-status.draft{background:var(--warn-bg);color:var(--warn)}
+.dash-report .dr-status.revised{background:var(--blue-l);color:var(--blue)}
+.dash-report .dr-meta{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.dash-report .dr-stats{display:flex;gap:12px;font-size:12px;margin-bottom:12px}
+.dash-report .dr-stat{display:flex;align-items:center;gap:4px}
+.dash-report .dr-stat b{font-weight:700}
+.dash-report .dr-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dash-current{background:var(--blue);color:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px}
+.dash-current h3{font-size:14px;font-weight:600;opacity:.85;margin-bottom:4px}
+.dash-current .dc-month{font-size:20px;font-weight:800;margin-bottom:8px}
+.dash-current .dc-prog{height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.dash-current .dc-prog i{display:block;height:100%;background:#fff;border-radius:4px}
+.dash-current .dc-stats{font-size:13px;opacity:.9;margin-bottom:12px}
+.dash-current .btn{background:#fff;color:var(--blue)}
 .menu{display:grid;gap:10px}
 .mi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px;
 text-align:left;width:100%;box-shadow:var(--sh)}
@@ -252,7 +272,9 @@ color:#8a6d16;margin-bottom:8px}
 .fittest{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
 .fittest:last-child{margin-bottom:0}
 .fittest .ft-info{margin-bottom:10px}
-.fittest .ft-loc{font-weight:700;font-size:14px;line-height:1.3}
+.fittest .ft-loc{font-weight:700;font-size:14px;line-height:1.3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fittest .ft-acts{display:flex;gap:4px;flex-shrink:0}
+.fittest .ft-acts .btn{padding:4px 8px;font-size:11px}
 .fittest .ft-type{font-size:12px;color:var(--ink3);margin-top:2px}
 .fittest .ft-seg{display:flex;gap:6px}
 .fittest .ft-seg button{flex:1;padding:12px 8px;font-size:13px;font-weight:700;border-radius:8px;border:1px solid var(--line);background:#f5f7f9;color:var(--ink3)}
@@ -290,8 +312,21 @@ color:#8a6d16;margin-bottom:8px}
 </div></div>
 
 <div class="wrap">
-  <!-- HOME -->
-  <div class="scr on" id="scr-home">
+  <!-- DASHBOARD -->
+  <div class="scr on" id="scr-dash">
+    <div class="hero">
+      <h2>Emergency Lighting Checks</h2>
+      <div class="sub" id="dashClient"></div>
+    </div>
+    <div id="dashCurrent"></div>
+    <div class="card" style="margin-top:14px" id="dashReports">
+      <h3>Previous Reports</h3>
+      <div id="dashReportList"></div>
+    </div>
+  </div>
+
+  <!-- HOME (current round test view) -->
+  <div class="scr" id="scr-home">
     <div class="hero">
       <h2 id="hTitle"></h2>
       <div class="sub" id="hSub"></div>
@@ -301,7 +336,7 @@ color:#8a6d16;margin-bottom:8px}
     <div id="siteList"></div>
   </div>
 
-  <!-- HISTORY -->
+  <!-- HISTORY (legacy, redirects to dash) -->
   <div class="scr" id="scr-hist">
     <div class="hero"><h2>Previous reports</h2>
       <div class="sub">Open any month to amend checks, or re-print the PDF.</div></div>
@@ -312,8 +347,8 @@ color:#8a6d16;margin-bottom:8px}
   <div class="scr" id="scr-menu">
     <div class="hero"><h2>Menu</h2><div class="sub" id="mSub"></div></div>
     <div class="menu">
+      <button class="mi" onclick="show('dash')"><b>Dashboard</b><span>Reports overview and start testing</span></button>
       <button class="mi" onclick="show('home')"><b>Current round</b><span>Back to this month's checks</span></button>
-      <button class="mi" onclick="show('hist')"><b>Previous reports</b><span>Open to amend, or re-print PDF</span></button>
       <button class="mi" onclick="openEngineer()"><b>Engineer details</b><span id="mEng"></span></button>
       <button class="mi" onclick="openNewMonth()"><b>Create or open a month</b><span>Backdate (e.g. July), amend, or start the next round</span></button>
       <button class="mi" onclick="openSites()"><b>Sites on this round</b><span id="mSites"></span></button>
@@ -347,7 +382,7 @@ color:#8a6d16;margin-bottom:8px}
 
 <!-- FOOTER (home) -->
 <div class="foot" id="homeFoot"><div class="foot-in">
-  <button class="btn g" onclick="show('hist')">History</button>
+  <button class="btn g" onclick="show('dash')">Dashboard</button>
   <button class="btn p" onclick="openSign()">Sign &amp; finish</button>
 </div></div>
 
@@ -471,7 +506,7 @@ color:#8a6d16;margin-bottom:8px}
     <input type="text" id="efNotes" placeholder="e.g. near meter cupboard"></div>
   <div class="macts">
     <button class="btn g" onclick="closeM('m-fitting')">Cancel</button>
-    <button class="btn p" onclick="saveFitting()">Save</button></div>
+    <button class="btn p" onclick="saveFittingAny()">Save</button></div>
 </div></div>
 
 </div>
@@ -731,16 +766,109 @@ function newReport(month,type,carry){
           engineer:"",date:"",sig:"",done:false};
 }
 
-/* ---------------- HOME ---------------- */
+/* ---------------- HOME / DASHBOARD ---------------- */
 function show(s){
   var a=document.querySelectorAll(".scr");
   for(var i=0;i<a.length;i++) a[i].classList.remove("on");
   document.getElementById("scr-"+s).classList.add("on");
   document.getElementById("homeFoot").style.display = (s==="home")?"block":"none";
+  if(s==="dash") renderDash();
   if(s==="hist") renderHist();
   if(s==="menu") renderMenu();
   if(s==="sites") renderAdmin();
   window.scrollTo(0,0);
+}
+
+function renderDash(){
+  document.getElementById("dashClient").textContent = db.client || "SR Electrical & Security";
+  
+  var c = db.current;
+  var done = 0, total = db.sites.length, issues = 0;
+  var t = totals();
+  db.sites.forEach(function(s){
+    var r = c.results[s.id];
+    if(r && r.checked) done++;
+    if(r && ((r.faults && r.faults.length) || r.fire === "fault")) issues++;
+  });
+  var pct = total ? Math.round(done / total * 100) : 0;
+  
+  var curHtml = '<div class="dash-current">' +
+    '<h3>' + (c.type === "annual" ? "Annual 3-Hour Test" : "Monthly Function Test") + '</h3>' +
+    '<div class="dc-month">' + monthLabel(c.month) + '</div>' +
+    '<div class="dc-prog"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="dc-stats">' + done + ' of ' + total + ' sites checked' +
+    (issues ? ' · <b>' + issues + ' needing action</b>' : ' · all clear so far') +
+    (c.done ? ' · <b>Signed</b>' + (c.revisedDate ? ' (revised)' : '') : '') + '</div>' +
+    '<button class="btn full" onclick="show(\'home\')">' +
+    (c.done ? 'View / Amend' : (done ? 'Continue Testing' : 'Start Testing')) + '</button>' +
+    '</div>';
+  document.getElementById("dashCurrent").innerHTML = curHtml;
+  
+  var reps = (db.reports || []).slice().sort(function(a,b){
+    if(a.month !== b.month) return a.month < b.month ? 1 : -1;
+    return (a.type === "annual" ? 1 : 0) - (b.type === "annual" ? 1 : 0);
+  });
+  
+  var repHtml = "";
+  if(!reps.length){
+    repHtml = '<div style="color:var(--ink3);font-size:13px;padding:8px 0">No previous reports yet.</div>';
+  } else {
+    reps.slice(0, 12).forEach(function(r, i){
+      var iss = 0;
+      db.sites.forEach(function(s){
+        var x = r.results[s.id];
+        if(x && ((x.faults && x.faults.length) || x.fire === "fault")) iss++;
+      });
+      var snapSites = r.siteSnapshots || {};
+      var siteCount = Object.keys(snapSites).length || db.sites.length;
+      var d = r.date ? new Date(r.date) : null;
+      var dateStr = d ? d.toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+      
+      var statusCls = r.done ? (r.revisedDate ? "revised" : "signed") : "draft";
+      var statusTxt = r.done ? (r.revisedDate ? "Revised" : "Signed") : "Draft";
+      
+      repHtml += '<div class="dash-report">' +
+        '<div class="dr-head"><span class="dr-month">' + monthLabel(r.month) + '</span>' +
+        '<span class="dr-status ' + statusCls + '">' + statusTxt + '</span></div>' +
+        '<div class="dr-meta">' + (r.type === "annual" ? "Annual 3-hour" : "Monthly") + 
+        (dateStr ? ' · ' + dateStr : '') + (r.engineer ? ' · ' + esc(r.engineer) : '') + '</div>' +
+        '<div class="dr-stats">' +
+        '<span class="dr-stat"><b>' + siteCount + '</b> sites</span>' +
+        '<span class="dr-stat" style="color:' + (iss ? 'var(--warn)' : 'var(--ok)') + '"><b>' + iss + '</b> issues</span>' +
+        '</div>' +
+        '<div class="dr-acts">' +
+        '<button class="btn g sm" onclick="amendFromDash(' + i + ')">Open</button>' +
+        '<button class="btn g sm" onclick="reprintFromDash(' + i + ')">PDF</button>' +
+        '</div></div>';
+    });
+    if(reps.length > 12){
+      repHtml += '<div style="color:var(--ink3);font-size:12px;padding:8px 0;text-align:center">' +
+        'Showing 12 of ' + reps.length + ' reports</div>';
+    }
+  }
+  document.getElementById("dashReportList").innerHTML = repHtml;
+}
+
+function amendFromDash(i){
+  var reps = (db.reports || []).slice().sort(function(a,b){
+    if(a.month !== b.month) return a.month < b.month ? 1 : -1;
+    return (a.type === "annual" ? 1 : 0) - (b.type === "annual" ? 1 : 0);
+  });
+  var r = reps[i];
+  if(!r) return;
+  var origIdx = db.reports.indexOf(r);
+  if(origIdx < 0) return;
+  amendReport(origIdx);
+}
+
+function reprintFromDash(i){
+  var reps = (db.reports || []).slice().sort(function(a,b){
+    if(a.month !== b.month) return a.month < b.month ? 1 : -1;
+    return (a.type === "annual" ? 1 : 0) - (b.type === "annual" ? 1 : 0);
+  });
+  var r = reps[i];
+  if(!r) return;
+  generateAndSharePDF(r);
 }
 
 function siteResult(id){
@@ -814,6 +942,8 @@ function render(){
     'or add sites by hand.</div>'+
     '<button class="btn p" onclick="document.getElementById(\'impf\').click()">Load setup file</button> '+
     '<button class="btn g" onclick="show(\'sites\')">Add sites by hand</button></div>';
+  
+  if(document.getElementById("scr-dash").classList.contains("on")) renderDash();
 }
 
 /* ---------------- SITE SHEET ---------------- */
@@ -851,7 +981,7 @@ function openSheet(id){
   var allOk = r.checked && !r.faults.length;
   
   if(hasFittings){
-    h+='<div class="card"><h3>Test each fitting</h3>';
+    h+='<div class="card"><h3>Test each fitting <span style="font-weight:400;font-size:11px;color:var(--ink3)">('+s.fittings.length+' total)</span></h3>';
     h+='<button class="big'+(allOk?" sel":"")+'" onclick="allWorking()" style="margin-bottom:12px">'+
        (allOk?"✓ All "+s.fittings.length+" working":"Mark all "+s.fittings.length+" as working")+'</button>';
     if(allOk) h+='<div class="undo" style="margin-bottom:10px">Tap again to reset</div>';
@@ -861,7 +991,9 @@ function openSheet(id){
       var st=fRes.status||"";
       var okCls=st==="ok"?" on":"", failCls=st==="fail"?" on":"", dimCls=st==="dim"?" on":"";
       h+='<div class="fittest" data-fid="'+f.id+'">'+
-         '<div class="ft-info"><div class="ft-loc">'+esc(f.location)+'</div>'+
+         '<div class="ft-info"><div class="ft-loc">'+esc(f.location)+
+         '<span class="ft-acts"><button class="btn g sm" onclick="editTestFitting(\''+f.id+'\')">Edit</button>'+
+         '<button class="btn d sm" onclick="removeTestFitting(\''+f.id+'\')">×</button></span></div>'+
          '<div class="ft-type">'+esc(f.type||"Emergency fitting")+(f.notes?' — '+esc(f.notes):'')+'</div></div>'+
          '<div class="ft-seg"><button class="good'+okCls+'" onclick="markFit(\''+f.id+'\',\'ok\')">OK</button>'+
          '<button class="warn'+dimCls+'" onclick="markFit(\''+f.id+'\',\'dim\')">Dim</button>'+
@@ -872,11 +1004,15 @@ function openSheet(id){
       }
       h+='</div>';
     });
+    h+='<button class="btn g full" style="margin-top:10px" onclick="addTestFitting()">+ Add new fitting</button>';
     h+='</div>';
   } else {
     h+='<button class="big'+(allOk?" sel":"")+'" onclick="allWorking()">'+
        (allOk?"✓ All "+s.count+" working":"All "+s.count+" fittings working")+'</button>';
     if(allOk) h+='<div class="undo">Tap again to undo</div>';
+    h+='<div class="card" style="margin-top:14px"><h3>Manage fittings</h3>'+
+       '<p class="ms" style="margin-bottom:10px">Add individual fittings to track each one separately.</p>'+
+       '<button class="btn g full" onclick="addTestFitting()">+ Add first fitting</button></div>';
   }
 
   h+='<div class="card" style="margin-top:14px"><h3>Faults logged</h3>';
@@ -963,6 +1099,69 @@ function noteFit(fid,note){
   if(!r.results[fid]) r.results[fid]={status:"",note:""};
   r.results[fid].note=note;
   save();
+}
+
+var testFittingMode=null;
+var testFittingId=null;
+
+function addTestFitting(){
+  testFittingMode="add";
+  testFittingId=null;
+  document.getElementById("efTitle").textContent="Add fitting";
+  document.getElementById("efLoc").value="";
+  document.getElementById("efType").value="";
+  document.getElementById("efNotes").value="";
+  document.getElementById("m-fitting").classList.add("on");
+}
+
+function editTestFitting(fid){
+  var s=db.sites.filter(function(x){return x.id===sheetSite;})[0];
+  var f=s.fittings.filter(function(x){return x.id===fid;})[0];
+  if(!f) return;
+  testFittingMode="edit";
+  testFittingId=fid;
+  document.getElementById("efTitle").textContent="Edit fitting";
+  document.getElementById("efLoc").value=f.location||"";
+  document.getElementById("efType").value=f.type||"";
+  document.getElementById("efNotes").value=f.notes||"";
+  document.getElementById("m-fitting").classList.add("on");
+}
+
+function removeTestFitting(fid){
+  if(!confirm("Remove this fitting?\n\nIt will be gone from this test and all future tests.\nPast finalised reports keep the data as it was tested.")) return;
+  var s=db.sites.filter(function(x){return x.id===sheetSite;})[0];
+  s.fittings=s.fittings.filter(function(x){return x.id!==fid;});
+  s.count=s.fittings.length;
+  var r=siteResult(sheetSite);
+  if(r.results&&r.results[fid]) delete r.results[fid];
+  save(); render(); openSheet(sheetSite);
+}
+
+function saveTestFitting(){
+  var loc=document.getElementById("efLoc").value.trim();
+  if(!loc) return alert("Enter a location or description for this fitting.");
+  var s=db.sites.filter(function(x){return x.id===sheetSite;})[0];
+  if(!s.fittings) s.fittings=[];
+  
+  var fitting={
+    id:testFittingMode==="edit"?testFittingId:uid(),
+    location:loc,
+    type:document.getElementById("efType").value.trim()||"Emergency fitting",
+    notes:document.getElementById("efNotes").value.trim()
+  };
+  
+  if(testFittingMode==="edit"){
+    var idx=s.fittings.findIndex(function(x){return x.id===testFittingId;});
+    if(idx>=0) s.fittings[idx]=fitting;
+  } else {
+    s.fittings.push(fitting);
+  }
+  s.count=s.fittings.length;
+  
+  closeM("m-fitting");
+  save(); render(); openSheet(sheetSite);
+  testFittingMode=null;
+  testFittingId=null;
 }
 function saveSite(){
   var r=siteResult(sheetSite);
@@ -1083,11 +1282,18 @@ function finishReport(){
   var eng=engValue("sEng","sEngOther");
   if(!eng) return alert("Put the engineer's name in.");
   var c=document.getElementById("sigpad");
+  
+  var wasAlreadySigned = db.current.done;
+  
   db.current.engineer=eng;
   db.current.date=document.getElementById("sDate").value||ymd(new Date());
   db.current.sig=c.toDataURL("image/png");
   db.current.done=true;
   db.engineer=eng;
+  
+  if(wasAlreadySigned){
+    db.current.revisedDate = ymd(new Date());
+  }
   
   if(!db.current.siteSnapshots) db.current.siteSnapshots={};
   db.sites.forEach(function(s){
@@ -1258,6 +1464,54 @@ function copyComputedStyles(src, dest){
   }
 }
 
+var PDF_SCALE_PRESETS = [
+  { name: "normal", body: 11, td: 10.5, th: 9.5, h2: 12, tdPad: "5px 7px", sbPad: "8px 10px", sbV: 19, h2Margin: "14px 0 7px", phGap: 16, phPadBottom: 10, phMarginBottom: 14, sumGap: 9, sumMargin: 12, signMarginTop: 18, signPadTop: 12, fpMarginTop: 14, fpPadTop: 7, lineHeight: 1.4 },
+  { name: "compact", body: 10, td: 9.5, th: 9, h2: 11, tdPad: "4px 6px", sbPad: "6px 8px", sbV: 17, h2Margin: "10px 0 5px", phGap: 12, phPadBottom: 8, phMarginBottom: 10, sumGap: 7, sumMargin: 10, signMarginTop: 14, signPadTop: 10, fpMarginTop: 10, fpPadTop: 5, lineHeight: 1.35 },
+  { name: "tight", body: 9, td: 8.5, th: 8.5, h2: 10, tdPad: "3px 5px", sbPad: "5px 7px", sbV: 15, h2Margin: "8px 0 4px", phGap: 10, phPadBottom: 6, phMarginBottom: 8, sumGap: 6, sumMargin: 8, signMarginTop: 10, signPadTop: 8, fpMarginTop: 8, fpPadTop: 4, lineHeight: 1.3 },
+  { name: "dense", body: 8, td: 7.5, th: 8, h2: 9, tdPad: "2px 4px", sbPad: "4px 6px", sbV: 14, h2Margin: "6px 0 3px", phGap: 8, phPadBottom: 5, phMarginBottom: 6, sumGap: 5, sumMargin: 6, signMarginTop: 8, signPadTop: 6, fpMarginTop: 6, fpPadTop: 3, lineHeight: 1.25 },
+  { name: "minimum", body: 7, td: 7, th: 7, h2: 8, tdPad: "2px 3px", sbPad: "3px 5px", sbV: 12, h2Margin: "5px 0 2px", phGap: 6, phPadBottom: 4, phMarginBottom: 5, sumGap: 4, sumMargin: 5, signMarginTop: 6, signPadTop: 5, fpMarginTop: 5, fpPadTop: 2, lineHeight: 1.2 }
+];
+
+function buildPdfStyles(scale) {
+  var s = scale;
+  return "#pdf-render-container *{box-sizing:border-box;}" +
+    "#pdf-render-container{line-height:" + s.lineHeight + ";}" +
+    "#pdf-render-container .ph{display:flex;align-items:flex-start;gap:" + s.phGap + "px;border-bottom:3px solid #0d9ddb;padding-bottom:" + s.phPadBottom + "px;margin-bottom:" + s.phMarginBottom + "px;}" +
+    "#pdf-render-container .ph img{height:56px;}" +
+    "#pdf-render-container .ph .pt{flex:1;}" +
+    "#pdf-render-container .ph h1{font-size:16px;font-weight:800;margin:0;}" +
+    "#pdf-render-container .ph .m{font-size:10.5px;color:#555;margin-top:3px;}" +
+    "#pdf-render-container .ph .cl{margin-left:auto;text-align:right;}" +
+    "#pdf-render-container .ph .cl .pf{font-size:8px;text-transform:uppercase;color:#888;font-weight:700;margin-bottom:4px;}" +
+    "#pdf-render-container .ph .cl img{max-height:40px;}" +
+    "#pdf-render-container .ph .cl .cn{font-size:13px;font-weight:800;}" +
+    "#pdf-render-container h2{font-size:" + s.h2 + "px;font-weight:800;text-transform:uppercase;margin:" + s.h2Margin + ";color:#0d9ddb;}" +
+    "#pdf-render-container .sum{display:flex;gap:" + s.sumGap + "px;margin-bottom:" + s.sumMargin + "px;}" +
+    "#pdf-render-container .sb{flex:1;border:1px solid #dde5ec;border-radius:6px;padding:" + s.sbPad + ";}" +
+    "#pdf-render-container .sb .k{font-size:8.5px;text-transform:uppercase;color:#666;font-weight:700;}" +
+    "#pdf-render-container .sb .v{font-size:" + s.sbV + "px;font-weight:800;}" +
+    "#pdf-render-container table{width:100%;border-collapse:collapse;margin-bottom:6px;}" +
+    "#pdf-render-container th{background:#eef4f8;text-align:left;padding:" + s.tdPad + ";font-size:" + s.th + "px;font-weight:800;text-transform:uppercase;border:1px solid #cfdae3;}" +
+    "#pdf-render-container td{padding:" + s.tdPad + ";border:1px solid #dde5ec;font-size:" + s.td + "px;vertical-align:top;}" +
+    "#pdf-render-container .pill{display:inline-block;padding:1px 6px;border-radius:9px;font-size:" + Math.max(7, s.td - 1.5) + "px;font-weight:800;}" +
+    "#pdf-render-container .pok{background:#e7f7ee;color:#0d6b3f;}" +
+    "#pdf-render-container .pw{background:#fdf4e3;color:#8a6116;}" +
+    "#pdf-render-container .pb{background:#fdeceb;color:#a52c2c;}" +
+    "#pdf-render-container .advisories{margin:" + s.h2Margin + ";padding:" + s.sbPad + ";background:#f8f9fa;border:1px solid #dde5ec;border-radius:6px;}" +
+    "#pdf-render-container .advisories h3{font-size:" + Math.max(8, s.h2 - 1) + "px;font-weight:700;color:#0d9ddb;margin:0 0 " + Math.max(3, s.sumGap - 2) + "px 0;text-transform:uppercase;}" +
+    "#pdf-render-container .advisories ul{margin:0;padding-left:16px;font-size:" + s.td + "px;}" +
+    "#pdf-render-container .advisories li{margin-bottom:" + Math.max(2, s.sumGap - 4) + "px;}" +
+    "#pdf-render-container .signwrap{margin-top:" + s.signMarginTop + "px;border-top:1px solid #dde5ec;padding-top:" + s.signPadTop + "px;}" +
+    "#pdf-render-container .sign{width:100%;border-collapse:collapse;}" +
+    "#pdf-render-container .sign td{border:none;padding:0 26px 0 0;vertical-align:bottom;width:33.33%;}" +
+    "#pdf-render-container .sign .lb{font-size:9px;text-transform:uppercase;color:#666;font-weight:700;margin-bottom:3px;}" +
+    "#pdf-render-container .sign .vl{border-bottom:1px solid #999;padding-bottom:3px;font-size:11.5px;min-height:20px;}" +
+    "#pdf-render-container .sign img{max-height:52px;display:block;margin-bottom:2px;}" +
+    "#pdf-render-container .fp{font-size:8.5px;color:#777;margin-top:" + s.fpMarginTop + "px;border-top:1px solid #e5e5e5;padding-top:" + s.fpPadTop + "px;}" +
+    "#pdf-render-container .photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}" +
+    "#pdf-render-container .photos img{width:118px;border:1px solid #dde5ec;border-radius:4px;}";
+}
+
 function generateAndSharePDF(rep){
   if(typeof html2pdf === "undefined"){
     alert("PDF library not loaded. Falling back to print dialog.");
@@ -1282,49 +1536,103 @@ function generateAndSharePDF(rep){
   
   var container = document.createElement("div");
   container.id = "pdf-render-container";
-  container.style.cssText = "width:794px;min-height:1123px;margin:0;padding:38px;box-sizing:border-box;background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#000;line-height:1.4;";
   
   var printStyles = document.createElement("style");
-  printStyles.textContent = "#pdf-render-container *{box-sizing:border-box;}" +
-    "#pdf-render-container .ph{display:flex;align-items:flex-start;gap:16px;border-bottom:3px solid #0d9ddb;padding-bottom:10px;margin-bottom:14px;}" +
-    "#pdf-render-container .ph img{height:56px;}" +
-    "#pdf-render-container .ph .pt{flex:1;}" +
-    "#pdf-render-container .ph h1{font-size:16px;font-weight:800;margin:0;}" +
-    "#pdf-render-container .ph .m{font-size:10.5px;color:#555;margin-top:3px;}" +
-    "#pdf-render-container .ph .cl{margin-left:auto;text-align:right;}" +
-    "#pdf-render-container .ph .cl .pf{font-size:8px;text-transform:uppercase;color:#888;font-weight:700;margin-bottom:4px;}" +
-    "#pdf-render-container .ph .cl img{max-height:40px;}" +
-    "#pdf-render-container .ph .cl .cn{font-size:13px;font-weight:800;}" +
-    "#pdf-render-container h2{font-size:12px;font-weight:800;text-transform:uppercase;margin:14px 0 7px;color:#0d9ddb;}" +
-    "#pdf-render-container .sum{display:flex;gap:9px;margin-bottom:12px;}" +
-    "#pdf-render-container .sb{flex:1;border:1px solid #dde5ec;border-radius:6px;padding:8px 10px;}" +
-    "#pdf-render-container .sb .k{font-size:8.5px;text-transform:uppercase;color:#666;font-weight:700;}" +
-    "#pdf-render-container .sb .v{font-size:19px;font-weight:800;}" +
-    "#pdf-render-container table{width:100%;border-collapse:collapse;margin-bottom:6px;}" +
-    "#pdf-render-container th{background:#eef4f8;text-align:left;padding:5px 7px;font-size:9.5px;font-weight:800;text-transform:uppercase;border:1px solid #cfdae3;}" +
-    "#pdf-render-container td{padding:5px 7px;border:1px solid #dde5ec;font-size:10.5px;vertical-align:top;}" +
-    "#pdf-render-container .pill{display:inline-block;padding:1px 6px;border-radius:9px;font-size:9px;font-weight:800;}" +
-    "#pdf-render-container .pok{background:#e7f7ee;color:#0d6b3f;}" +
-    "#pdf-render-container .pw{background:#fdf4e3;color:#8a6116;}" +
-    "#pdf-render-container .pb{background:#fdeceb;color:#a52c2c;}" +
-    "#pdf-render-container .signwrap{margin-top:18px;border-top:1px solid #dde5ec;padding-top:12px;}" +
-    "#pdf-render-container .sign{width:100%;border-collapse:collapse;}" +
-    "#pdf-render-container .sign td{border:none;padding:0 26px 0 0;vertical-align:bottom;width:33.33%;}" +
-    "#pdf-render-container .sign .lb{font-size:9px;text-transform:uppercase;color:#666;font-weight:700;margin-bottom:3px;}" +
-    "#pdf-render-container .sign .vl{border-bottom:1px solid #999;padding-bottom:3px;font-size:11.5px;min-height:20px;}" +
-    "#pdf-render-container .sign img{max-height:52px;display:block;margin-bottom:2px;}" +
-    "#pdf-render-container .fp{font-size:8.5px;color:#777;margin-top:14px;border-top:1px solid #e5e5e5;padding-top:7px;}" +
-    "#pdf-render-container .photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}" +
-    "#pdf-render-container .photos img{width:118px;border:1px solid #dde5ec;border-radius:4px;}";
   
   container.innerHTML = srcEl.innerHTML;
   wrapper.appendChild(printStyles);
   wrapper.appendChild(container);
   document.body.appendChild(wrapper);
   
+  var PAGE_WIDTH = 794;
+  var PAGE_HEIGHT = 1123;
+  var MARGIN_TOP = 38;
+  var MARGIN_BOTTOM = 53;
+  var MARGIN_SIDE = 38;
+  var MAX_CONTENT_HEIGHT = PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM;
+  
   waitForImages(container).then(function(){
     return new Promise(function(resolve){ setTimeout(resolve, 150); });
   }).then(function(){
+    var scaleIdx = 0;
+    var fits = false;
+    var usedScale = PDF_SCALE_PRESETS[0];
+    
+    while (scaleIdx < PDF_SCALE_PRESETS.length && !fits) {
+      usedScale = PDF_SCALE_PRESETS[scaleIdx];
+      container.style.cssText = "width:" + PAGE_WIDTH + "px;margin:0;padding:" + MARGIN_SIDE + "px;box-sizing:border-box;background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:" + usedScale.body + "px;color:#000;line-height:" + usedScale.lineHeight + ";";
+      printStyles.textContent = buildPdfStyles(usedScale);
+      
+      var contentHeight = container.scrollHeight;
+      if (contentHeight <= PAGE_HEIGHT) {
+        fits = true;
+      } else {
+        scaleIdx++;
+      }
+    }
+    
+    var contentHeight = container.scrollHeight;
+    var needsPagination = contentHeight > PAGE_HEIGHT;
+    
+    if (needsPagination) {
+      var signwrap = container.querySelector('.signwrap');
+      var fp = container.querySelector('.fp');
+      if (signwrap && fp) {
+        var keepTogether = document.createElement('div');
+        keepTogether.className = 'pdf-keep-together';
+        keepTogether.style.cssText = 'page-break-inside:avoid;break-inside:avoid;';
+        signwrap.parentNode.insertBefore(keepTogether, signwrap);
+        keepTogether.appendChild(signwrap);
+        keepTogether.appendChild(fp);
+      }
+      
+      var mainTable = container.querySelector('table');
+      if (mainTable) {
+        var thead = mainTable.querySelector('thead');
+        if (thead) {
+          thead.style.cssText = 'display:table-header-group;';
+        }
+        var tbody = mainTable.querySelector('tbody');
+        if (tbody) {
+          var rows = tbody.querySelectorAll('tr');
+          for (var i = 0; i < rows.length; i++) {
+            rows[i].style.cssText = 'page-break-inside:avoid;break-inside:avoid;';
+          }
+        }
+      }
+      
+      container.style.minHeight = '';
+    } else {
+      container.style.minHeight = PAGE_HEIGHT + 'px';
+      container.style.position = 'relative';
+      container.style.display = 'flex';
+      container.style.flexDirection = 'column';
+      
+      var signwrap = container.querySelector('.signwrap');
+      var fp = container.querySelector('.fp');
+      
+      if (signwrap) {
+        var allChildren = Array.prototype.slice.call(container.children);
+        var signwrapIdx = allChildren.indexOf(signwrap);
+        
+        var contentWrapper = document.createElement('div');
+        contentWrapper.style.cssText = 'flex:1 1 auto;';
+        
+        for (var i = 0; i < signwrapIdx; i++) {
+          contentWrapper.appendChild(allChildren[i]);
+        }
+        container.insertBefore(contentWrapper, container.firstChild);
+        
+        if (fp) {
+          var bottomWrapper = document.createElement('div');
+          bottomWrapper.style.cssText = 'flex:0 0 auto;margin-top:auto;';
+          bottomWrapper.appendChild(signwrap);
+          bottomWrapper.appendChild(fp);
+          container.appendChild(bottomWrapper);
+        }
+      }
+    }
+    
     var opt = {
       margin: [10, 10, 14, 10],
       filename: filename,
@@ -1334,13 +1642,13 @@ function generateAndSharePDF(rep){
         useCORS: true, 
         logging: false,
         backgroundColor: "#ffffff",
-        width: 794,
-        windowWidth: 794,
+        width: PAGE_WIDTH,
+        windowWidth: PAGE_WIDTH,
         scrollX: 0,
         scrollY: 0
       },
       jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"], avoid: [".sum", ".signwrap", ".fp", "tr"] }
+      pagebreak: { mode: ["css", "legacy"], avoid: [".sum", ".pdf-keep-together", "tr"] }
     };
     
     return html2pdf().set(opt).from(container).outputPdf("blob");
@@ -1648,6 +1956,11 @@ function saveFitting(){
   renderEditFittings();
 }
 
+function saveFittingAny(){
+  if(testFittingMode) saveTestFitting();
+  else saveFitting();
+}
+
 function removeFitting(i){
   if(!confirm("Remove this fitting? It will be gone from future tests.\n\nPast test records keep the data as it was tested.")) return;
   editFittings.splice(i,1);
@@ -1731,7 +2044,7 @@ function importData(inp){
     try{
       var d=JSON.parse(e.target.result);
       if(!d.sites) throw 0;
-      db=d; save(); render(); show("home"); alert("Restored.");
+      db=d; save(); render(); show("dash"); alert("Restored.");
     }catch(err){ alert("That file didn't look right."); }
   };
   rd.readAsText(f);
@@ -1845,8 +2158,60 @@ function bootApp(){
     });
   }
   render();
+  show('dash');
 }
 bootApp();
+
+if ('serviceWorker' in navigator) {
+  var swReg = null;
+  var updateAvailable = false;
+  
+  navigator.serviceWorker.register('./sw.js').then(function(reg) {
+    swReg = reg;
+    
+    reg.addEventListener('updatefound', function() {
+      var newWorker = reg.installing;
+      if (newWorker) {
+        newWorker.addEventListener('statechange', function() {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            updateAvailable = true;
+            showUpdateBanner();
+          }
+        });
+      }
+    });
+    
+    setInterval(function() {
+      reg.update();
+    }, 60000);
+  }).catch(function(err) {
+    console.log('SW registration failed:', err);
+  });
+  
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (updateAvailable) {
+      window.location.reload();
+    }
+  });
+}
+
+function showUpdateBanner() {
+  if (document.getElementById('update-banner')) return;
+  var banner = document.createElement('div');
+  banner.id = 'update-banner';
+  banner.style.cssText = 'position:fixed;bottom:80px;left:16px;right:16px;background:#0d9ddb;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:9000;display:flex;align-items:center;gap:12px;font-size:14px;';
+  banner.innerHTML = '<div style="flex:1"><b>Update available</b><br><span style="opacity:.85;font-size:13px">Tap to get the latest version</span></div>' +
+    '<button onclick="applyUpdate()" style="background:#fff;color:#0d9ddb;border:none;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer">Update</button>';
+  document.body.appendChild(banner);
+}
+
+function applyUpdate() {
+  if (swReg && swReg.waiting) {
+    swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  } else {
+    window.location.reload();
+  }
+}
 </script>
 </body>
 </html>
