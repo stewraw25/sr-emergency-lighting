@@ -211,6 +211,57 @@ text-transform:uppercase;letter-spacing:.03em;border:1px solid #cfdae3}
 #print .pb{background:#fdeceb;color:#a52c2c}
 #print .photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #print .photos img{width:118px;border:1px solid #dde5ec;border-radius:4px}
+
+.fitlist{margin-bottom:12px}
+.fititem{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;
+margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.fititem:last-child{margin-bottom:0}
+.fititem .fi-info{flex:1;min-width:0}
+.fititem .fi-loc{font-weight:700;font-size:14px;line-height:1.3;word-wrap:break-word}
+.fititem .fi-type{font-size:12px;color:var(--ink3);margin-top:2px}
+.fititem .fi-acts{display:flex;gap:6px;flex:0 0 auto}
+.fitadd{margin-top:10px}
+
+.notebox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.notebox .nb-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.notebox .nb-title{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink3)}
+.notebox .nb-toggle{margin-left:auto;font-size:11px;color:var(--blue)}
+.notebox textarea{min-height:60px}
+
+.advlist{margin-bottom:12px}
+.advitem{background:#fffdf8;border:1px solid var(--line);border-left:4px solid var(--warn);
+border-radius:10px;padding:11px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px}
+.advitem:last-child{margin-bottom:0}
+.advitem .adv-txt{flex:1;font-size:13px;line-height:1.4}
+.advitem .adv-acts{display:flex;gap:6px;flex:0 0 auto}
+.advitem.on-report{border-left-color:var(--ok);background:#f7fdf9}
+.advitem .adv-badge{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700}
+.advitem.on-report .adv-badge{background:var(--ok-bg);color:var(--ok)}
+.advitem:not(.on-report) .adv-badge{background:#f0f4f7;color:var(--ink3)}
+
+#print .advisories{background:#fffbf0;border:2px solid #d4a92e;border-radius:8px;
+padding:12px;margin:14px 0}
+#print .advisories h3{font-size:11px;font-weight:800;text-transform:uppercase;
+color:#8a6d16;margin-bottom:8px}
+#print .advisories ul{margin:0;padding-left:18px}
+#print .advisories li{font-size:11px;line-height:1.5;margin-bottom:4px}
+#print .advisories li:last-child{margin-bottom:0}
+
+#print .site-notes{font-size:10px;color:#666;font-style:italic;margin-top:4px}
+
+.fittest{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.fittest:last-child{margin-bottom:0}
+.fittest .ft-info{margin-bottom:10px}
+.fittest .ft-loc{font-weight:700;font-size:14px;line-height:1.3}
+.fittest .ft-type{font-size:12px;color:var(--ink3);margin-top:2px}
+.fittest .ft-seg{display:flex;gap:6px}
+.fittest .ft-seg button{flex:1;padding:12px 8px;font-size:13px;font-weight:700;border-radius:8px;border:1px solid var(--line);background:#f5f7f9;color:var(--ink3)}
+.fittest .ft-seg button.on{color:#fff}
+.fittest .ft-seg button.good.on{background:var(--ok);border-color:var(--ok)}
+.fittest .ft-seg button.warn.on{background:var(--warn);border-color:var(--warn)}
+.fittest .ft-seg button.bad.on{background:var(--err);border-color:var(--err)}
+.fittest .ft-note{margin-top:10px}
+.fittest .ft-note input{width:100%;padding:10px;font-size:14px;border:1px solid var(--line);border-radius:8px}
 </style>
 </head>
 <body>
@@ -366,24 +417,61 @@ text-transform:uppercase;letter-spacing:.03em;border:1px solid #cfdae3}
     <button class="btn p" onclick="goToMonth()">Open</button></div>
 </div></div>
 
-<div class="mod" id="m-site"><div class="mbox">
+<div class="mod" id="m-site"><div class="mbox" style="max-width:520px;max-height:90vh;overflow-y:auto">
   <h3 id="esTitle">Site</h3><p class="ms">Details shown to the engineer on site.</p>
   <div class="fld"><label class="lbl">Site name</label><input type="text" id="esName"></div>
   <div class="fld"><label class="lbl">Address / area</label><input type="text" id="esAddr"></div>
   <div class="row2">
-    <div class="fld"><label class="lbl">Total fittings</label><input type="number" id="esCount" min="0"></div>
     <div class="fld"><label class="lbl">Fire panel here?</label>
       <select id="esFire"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    <div class="fld"><label class="lbl">Total fittings</label><span id="esFitCount" style="font-size:14px;font-weight:700;display:block;padding:12px 0">0</span></div>
   </div>
-  <div class="fld"><label class="lbl">Fittings breakdown</label>
+  
+  <div class="card" style="margin:14px 0">
+    <h3>Fittings</h3>
+    <p class="ms" style="margin-bottom:12px">Add each fitting with its location. These carry forward to future tests.</p>
+    <div id="esFittings" class="fitlist"></div>
+    <button class="btn g full fitadd" onclick="addFitting()">+ Add fitting</button>
+  </div>
+  
+  <div class="fld"><label class="lbl">Fittings summary (optional)</label>
     <input type="text" id="esKinds" placeholder="e.g. 5 x LED bulkhead, 1 x running man"></div>
   <div class="fld"><label class="lbl">How to isolate</label>
     <input type="text" id="esIso" placeholder="e.g. No key switch — use mains board MCB"></div>
   <div class="fld"><label class="lbl">Access notes</label>
     <input type="text" id="esAcc" placeholder="e.g. through the rear of the shop"></div>
+  
+  <div class="card" style="margin:14px 0">
+    <h3>Property Notes</h3>
+    <p class="ms" style="margin-bottom:10px">Internal notes for engineers (not shown to managing agent).</p>
+    <div class="fld" style="margin-bottom:0">
+      <textarea id="esNotes" rows="3" placeholder="e.g. parking info, contacts, special access instructions"></textarea>
+    </div>
+  </div>
+  
+  <div class="card" style="margin:14px 0">
+    <h3>Advisories</h3>
+    <p class="ms" style="margin-bottom:10px">Recommendations shown to the managing agent on the report.</p>
+    <div id="esAdvisories" class="advlist"></div>
+    <button class="btn g full" onclick="addAdvisory()">+ Add advisory</button>
+  </div>
+  
   <div class="macts">
-    <button class="btn d" id="esDel" onclick="deleteSite()">Delete</button>
+    <button class="btn d" id="esDel" onclick="deleteSite()">Remove site</button>
     <button class="btn p" onclick="saveSiteAdmin()">Save</button></div>
+</div></div>
+
+<div class="mod" id="m-fitting"><div class="mbox">
+  <h3 id="efTitle">Add fitting</h3>
+  <div class="fld"><label class="lbl">Location / description</label>
+    <input type="text" id="efLoc" placeholder="e.g. Ground floor corridor, by stairs"></div>
+  <div class="fld"><label class="lbl">Type</label>
+    <input type="text" id="efType" placeholder="e.g. LED bulkhead, running man exit"></div>
+  <div class="fld"><label class="lbl">Notes (optional)</label>
+    <input type="text" id="efNotes" placeholder="e.g. near meter cupboard"></div>
+  <div class="macts">
+    <button class="btn g" onclick="closeM('m-fitting')">Cancel</button>
+    <button class="btn p" onclick="saveFitting()">Save</button></div>
 </div></div>
 
 </div>
@@ -554,6 +642,22 @@ function queueFlush(){
 function normalise(){
   if(!db.sites) db.sites=[];
   if(!db.reports) db.reports=[];
+  
+  db.sites.forEach(function(s){
+    if(!s.fittings){
+      s.fittings=[];
+      var c=+s.count||0;
+      if(c>0){
+        var desc=s.kinds||"Emergency fitting";
+        for(var i=0;i<c;i++){
+          s.fittings.push({id:uid(),location:"Fitting "+(i+1),type:desc,notes:""});
+        }
+      }
+    }
+    if(s.notes===undefined) s.notes="";
+    if(!s.advisories) s.advisories=[];
+  });
+  
   function fixRep(rep){
     if(!rep) return;
     if(!rep.results) rep.results={};
@@ -562,14 +666,17 @@ function normalise(){
       var r=rep.results[k]||{};
       if(!r.faults) r.faults=[];
       if(r.checked===undefined) r.checked=false;
+      if(r.testNote===undefined) r.testNote="";
+      if(r.testAdvisory===undefined) r.testAdvisory="";
       rep.results[k]=r;
     });
+    if(!rep.siteSnapshots) rep.siteSnapshots={};
   }
   fixRep(db.current);
   db.reports.forEach(fixRep);
 }
 function snapshot(){ return {sites:db.sites,current:db.current,reports:db.reports,
-  engineer:db.engineer,client:db.client,clientLogo:db.clientLogo||""}; }
+  engineer:db.engineer,client:db.client,clientLogo:db.clientLogo||"",schemaVersion:2}; }
 function syncUp(){ if(signedIn) cloudSend("PUT","",snapshot()); }
 function pullAll(){
   if(pulling||!signedIn||pushTimer) return Promise.resolve();
@@ -644,7 +751,15 @@ function siteResult(id){
 }
 function siteFaultCount(id){
   var r=db.current.results[id]; if(!r) return 0;
-  return (r.faults?r.faults.length:0) + ((r.fire==="fault")?1:0);
+  var cnt=(r.faults?r.faults.length:0) + ((r.fire==="fault")?1:0);
+  var s=db.sites.filter(function(x){return x.id===id;})[0];
+  if(r.results&&s&&s.fittings){
+    s.fittings.forEach(function(f){
+      var fr=r.results[f.id];
+      if(fr&&(fr.status==="fail"||fr.status==="dim")) cnt++;
+    });
+  }
+  return cnt;
 }
 function totals(){
   var tot=0,out=0;
@@ -654,6 +769,12 @@ function totals(){
     if(r&&r.faults) r.faults.forEach(function(f){
       if(f.status==="fail") out+= (parseInt(f.ref,10)||1);
     });
+    if(r&&r.results&&s.fittings){
+      s.fittings.forEach(function(f){
+        var fr=r.results[f.id];
+        if(fr&&fr.status==="fail") out++;
+      });
+    }
   });
   return {total:tot,out:out,working:tot-out};
 }
@@ -677,10 +798,11 @@ function render(){
   var h="";
   db.sites.forEach(function(s){
     var r=db.current.results[s.id], n=siteFaultCount(s.id);
+    var fitCount=s.fittings?s.fittings.length:s.count;
     var cls = !r||!r.checked ? "" : (n? "issue":"done");
     var mark = !r||!r.checked ? (db.sites.indexOf(s)+1) : (n? "!" : "✓");
-    var meta = !r||!r.checked ? (s.count+" fittings · not checked yet")
-             : (n? n+" issue"+(n===1?"":"s")+" logged" : "All "+s.count+" working");
+    var meta = !r||!r.checked ? (fitCount+" fittings · not checked yet")
+             : (n? n+" issue"+(n===1?"":"s")+" logged" : "All "+fitCount+" working");
     h+='<button class="site" onclick="openSheet(\''+s.id+'\')">'+
        '<div class="dot '+cls+'">'+mark+'</div>'+
        '<div class="grow"><div class="nm">'+esc(s.name)+'</div><div class="me">'+esc(meta)+'</div></div>'+
@@ -704,12 +826,13 @@ function openSheet(id){
   var carry=(db.current.carry||[]).filter(function(c){return c.site===id;});
   var h="";
 
-  if(s.addr||s.kinds||s.iso||s.acc){
+  if(s.addr||s.kinds||s.iso||s.acc||s.notes){
     h+='<div class="info">';
     if(s.addr)  h+='<div><span class="k">Where</span><span>'+esc(s.addr)+'</span></div>';
     if(s.kinds) h+='<div><span class="k">Fittings</span><span>'+esc(s.kinds)+'</span></div>';
     if(s.iso)   h+='<div><span class="k">Isolate</span><span>'+esc(s.iso)+'</span></div>';
     if(s.acc)   h+='<div><span class="k">Access</span><span>'+esc(s.acc)+'</span></div>';
+    if(s.notes) h+='<div><span class="k">Notes</span><span style="white-space:pre-wrap">'+esc(s.notes)+'</span></div>';
     h+='</div>';
   }
 
@@ -724,10 +847,37 @@ function openSheet(id){
     h+='</div>';
   }
 
+  var hasFittings=s.fittings&&s.fittings.length>0;
   var allOk = r.checked && !r.faults.length;
-  h+='<button class="big'+(allOk?" sel":"")+'" onclick="allWorking()">'+
-     (allOk?"✓ All "+s.count+" working":"All "+s.count+" fittings working")+'</button>';
-  if(allOk) h+='<div class="undo">Tap again to undo</div>';
+  
+  if(hasFittings){
+    h+='<div class="card"><h3>Test each fitting</h3>';
+    h+='<button class="big'+(allOk?" sel":"")+'" onclick="allWorking()" style="margin-bottom:12px">'+
+       (allOk?"✓ All "+s.fittings.length+" working":"Mark all "+s.fittings.length+" as working")+'</button>';
+    if(allOk) h+='<div class="undo" style="margin-bottom:10px">Tap again to reset</div>';
+    
+    s.fittings.forEach(function(f,i){
+      var fRes=r.results&&r.results[f.id]?r.results[f.id]:{};
+      var st=fRes.status||"";
+      var okCls=st==="ok"?" on":"", failCls=st==="fail"?" on":"", dimCls=st==="dim"?" on":"";
+      h+='<div class="fittest" data-fid="'+f.id+'">'+
+         '<div class="ft-info"><div class="ft-loc">'+esc(f.location)+'</div>'+
+         '<div class="ft-type">'+esc(f.type||"Emergency fitting")+(f.notes?' — '+esc(f.notes):'')+'</div></div>'+
+         '<div class="ft-seg"><button class="good'+okCls+'" onclick="markFit(\''+f.id+'\',\'ok\')">OK</button>'+
+         '<button class="warn'+dimCls+'" onclick="markFit(\''+f.id+'\',\'dim\')">Dim</button>'+
+         '<button class="bad'+failCls+'" onclick="markFit(\''+f.id+'\',\'fail\')">Fail</button></div>';
+      if(st==="fail"||st==="dim"){
+        h+='<div class="ft-note"><input type="text" placeholder="Note..." value="'+esc(fRes.note||'')+'" '+
+           'onchange="noteFit(\''+f.id+'\',this.value)"></div>';
+      }
+      h+='</div>';
+    });
+    h+='</div>';
+  } else {
+    h+='<button class="big'+(allOk?" sel":"")+'" onclick="allWorking()">'+
+       (allOk?"✓ All "+s.count+" working":"All "+s.count+" fittings working")+'</button>';
+    if(allOk) h+='<div class="undo">Tap again to undo</div>';
+  }
 
   h+='<div class="card" style="margin-top:14px"><h3>Faults logged</h3>';
   if(!r.faults.length) h+='<div style="font-size:13.5px;color:var(--ink3)">Nothing logged. Tap below if something isn\'t right.</div>';
@@ -739,7 +889,7 @@ function openSheet(id){
        '<div class="fa"><button class="btn g sm" onclick="editFault('+i+')">Edit</button>'+
        '<button class="btn d sm" onclick="delFault('+i+')">Remove</button></div></div>';
   });
-  h+='<button class="btn g full" style="margin-top:10px" onclick="openFault(null)">+ Log a fault</button></div>';
+  h+='<button class="btn g full" style="margin-top:10px" onclick="openFault(null)">+ Log an additional fault</button></div>';
 
   if(s.fire){
     h+='<div class="card"><h3>Fire alarm panel</h3><div class="seg" id="fireSeg">'+
@@ -749,8 +899,13 @@ function openSheet(id){
        '<input type="text" id="fireNote" value="'+esc(r.fireNote)+'" placeholder="e.g. fault in Zone 1"></div></div>';
   }
 
-  h+='<div class="card"><h3>Site notes</h3><textarea id="siteNote" rows="3" '+
-     'placeholder="Anything else worth recording">'+esc(r.note)+'</textarea></div>';
+  h+='<div class="card"><h3>Test notes</h3><textarea id="siteNote" rows="3" '+
+     'placeholder="Engineer observations for this test">'+esc(r.note)+'</textarea></div>';
+  
+  h+='<div class="card"><h3>Test advisory</h3><p class="ms" style="margin-bottom:8px">'+
+     'Recommendation to show on this report (shown to managing agent).</p>'+
+     '<textarea id="testAdvisory" rows="2" placeholder="e.g. Recommend replacing dim fitting in corridor">'+
+     esc(r.testAdvisory||"")+'</textarea></div>';
 
   document.getElementById("shBody").innerHTML=h;
 
@@ -770,19 +925,49 @@ function closeSheet(){ document.getElementById("sheet").classList.remove("on"); 
 function allWorking(){
   var r=siteResult(sheetSite);
   var s=db.sites.filter(function(x){return x.id===sheetSite;})[0];
-  if(r.checked && !r.faults.length){
+  var hasFittings=s.fittings&&s.fittings.length>0;
+  
+  if(r.checked && !r.faults.length && (!hasFittings || allFittingsOk(r,s))){
     r.checked=false; r.fire=""; r.fireNote="";
+    if(hasFittings) r.results={};
   } else {
     if(r.faults.length && !confirm("That will clear the "+r.faults.length+
        " fault"+(r.faults.length===1?"":"s")+" logged here. Mark everything as working?")) return;
     r.checked=true; r.faults=[];
+    if(hasFittings){
+      if(!r.results) r.results={};
+      s.fittings.forEach(function(f){ r.results[f.id]={status:"ok",note:""}; });
+    }
     if(s.fire&&!r.fire) r.fire="ok";
   }
   save(); render(); openSheet(sheetSite);
 }
+
+function allFittingsOk(r,s){
+  if(!r.results) return false;
+  return s.fittings.every(function(f){ return r.results[f.id]&&r.results[f.id].status==="ok"; });
+}
+
+function markFit(fid,status){
+  var r=siteResult(sheetSite);
+  if(!r.results) r.results={};
+  if(!r.results[fid]) r.results[fid]={status:"",note:""};
+  r.results[fid].status=status;
+  r.checked=true;
+  save(); render(); openSheet(sheetSite);
+}
+
+function noteFit(fid,note){
+  var r=siteResult(sheetSite);
+  if(!r.results) r.results={};
+  if(!r.results[fid]) r.results[fid]={status:"",note:""};
+  r.results[fid].note=note;
+  save();
+}
 function saveSite(){
   var r=siteResult(sheetSite);
   var n=document.getElementById("siteNote"); if(n) r.note=n.value;
+  var ta=document.getElementById("testAdvisory"); if(ta) r.testAdvisory=ta.value;
   var fn=document.getElementById("fireNote"); if(fn) r.fireNote=fn.value;
   var on=document.querySelector("#fireSeg button.on"); if(on) r.fire=on.getAttribute("data-v");
   save(); closeSheet();
@@ -903,28 +1088,61 @@ function finishReport(){
   db.current.sig=c.toDataURL("image/png");
   db.current.done=true;
   db.engineer=eng;
+  
+  if(!db.current.siteSnapshots) db.current.siteSnapshots={};
+  db.sites.forEach(function(s){
+    db.current.siteSnapshots[s.id]=JSON.parse(JSON.stringify(s));
+  });
+  
   save(); closeM("m-sign");
   generateAndSharePDF(db.current);
 }
 
 /* ---------------- PRINT ---------------- */
 function buildPrint(rep){
+  var snapSites=rep.siteSnapshots||{};
   var t={total:0,out:0};
   db.sites.forEach(function(s){
-    t.total+=(+s.count||0);
+    var snapS=snapSites[s.id]||s;
+    t.total+=(+snapS.count||0);
     var r=rep.results[s.id];
     if(r&&r.faults) r.faults.forEach(function(f){ if(f.status==="fail") t.out+=(parseInt(f.ref,10)||1); });
+    if(r&&r.results&&snapS.fittings){
+      snapS.fittings.forEach(function(f){
+        var fr=r.results[f.id];
+        if(fr&&fr.status==="fail") t.out++;
+      });
+    }
   });
   t.working=t.total-t.out;
 
-  var rows="", photos="", issues=0;
+  var rows="", photos="", issues=0, allAdvisories=[];
   db.sites.forEach(function(s){
+    var snapS=snapSites[s.id]||s;
     var r=rep.results[s.id];
     var st,cls;
+    var hasFitFaults=false;
+    if(r&&r.results&&snapS.fittings){
+      snapS.fittings.forEach(function(f){
+        var fr=r.results[f.id];
+        if(fr&&(fr.status==="fail"||fr.status==="dim")) hasFitFaults=true;
+      });
+    }
     if(!r||!r.checked){ st="Not checked"; cls="pw"; }
-    else if((r.faults&&r.faults.length)||r.fire==="fault"){ st="Action needed"; cls="pb"; issues++; }
+    else if((r.faults&&r.faults.length)||r.fire==="fault"||hasFitFaults){ st="Action needed"; cls="pb"; issues++; }
     else { st="All working"; cls="pok"; }
     var det=[];
+    
+    if(r&&r.results&&snapS.fittings&&snapS.fittings.length){
+      snapS.fittings.forEach(function(f){
+        var fr=r.results[f.id];
+        if(fr&&fr.status&&fr.status!=="ok"){
+          det.push("<b>"+esc(f.location)+"</b> — "+(fr.status==="fail"?"not working":"dim")
+            +(fr.note?": "+esc(fr.note):""));
+        }
+      });
+    }
+    
     if(r&&r.faults&&r.faults.length) r.faults.forEach(function(f){
       det.push("<b>"+esc(f.ref)+"</b> — "+(f.status==="fail"?"not working":f.status==="dim"?"dim":"no access")
         +(f.note?": "+esc(f.note):""));
@@ -933,10 +1151,17 @@ function buildPrint(rep){
     if(r&&r.fire==="ok") det.push("Fire panel in order");
     if(r&&r.note) det.push(esc(r.note));
     if(!det.length) det.push(r&&r.checked?"All fittings tested and in working order":"—");
+    
+    if(snapS.advisories){
+      snapS.advisories.forEach(function(a){
+        if(a.showOnReport!==false) allAdvisories.push({site:snapS.name,text:a.text});
+      });
+    }
+    if(r&&r.testAdvisory) allAdvisories.push({site:snapS.name,text:r.testAdvisory});
 
-    rows+='<tr><td style="width:26%"><b>'+esc(s.name)+'</b>'+(s.addr?'<br><span style="color:#666">'+esc(s.addr)+'</span>':'')+'</td>'+
-      '<td style="width:9%;text-align:center">'+s.count+'</td>'+
-      '<td style="width:16%">'+esc(s.iso||"—")+'</td>'+
+    rows+='<tr><td style="width:26%"><b>'+esc(snapS.name)+'</b>'+(snapS.addr?'<br><span style="color:#666">'+esc(snapS.addr)+'</span>':'')+'</td>'+
+      '<td style="width:9%;text-align:center">'+snapS.count+'</td>'+
+      '<td style="width:16%">'+esc(snapS.iso||"—")+'</td>'+
       '<td style="width:13%"><span class="pill '+cls+'">'+st+'</span></td>'+
       '<td>'+det.join("<br>")+'</td></tr>';
 
@@ -963,6 +1188,14 @@ function buildPrint(rep){
     '<div class="sb"><div class="k">Working</div><div class="v" style="color:#0d6b3f">'+t.working+'</div></div>'+
     '<div class="sb"><div class="k">Not working</div><div class="v" style="color:'+(t.out?'#a52c2c':'#0d6b3f')+'">'+t.out+'</div></div>'+
     '<div class="sb"><div class="k">Sites needing action</div><div class="v" style="color:'+(issues?'#a52c2c':'#0d6b3f')+'">'+issues+'</div></div></div>';
+
+  if(allAdvisories.length){
+    html+='<div class="advisories"><h3>Advisories &amp; Recommendations</h3><ul>';
+    allAdvisories.forEach(function(a){
+      html+='<li><b>'+esc(a.site)+':</b> '+esc(a.text)+'</li>';
+    });
+    html+='</ul></div>';
+  }
 
   html+='<h2>Site by site</h2><table><thead><tr><th>Site</th><th style="text-align:center">Fittings</th>'+
     '<th>Isolation</th><th>Result</th><th>Detail</th></tr></thead><tbody>'+rows+'</tbody></table>';
@@ -1350,38 +1583,138 @@ function renderAdmin(){
   });
   document.getElementById("adminList").innerHTML=h;
 }
+var editFittings=[], editAdvisories=[], editingFittingIdx=null;
+
 function editSite(id){
   editingSiteId=id;
   var s=id?db.sites.filter(function(x){return x.id===id;})[0]:null;
   document.getElementById("esTitle").textContent=s?"Edit site":"Add site";
   document.getElementById("esName").value=s?s.name:"";
   document.getElementById("esAddr").value=s?s.addr:"";
-  document.getElementById("esCount").value=s?s.count:"";
   document.getElementById("esKinds").value=s?s.kinds:"";
   document.getElementById("esIso").value=s?s.iso:"";
   document.getElementById("esAcc").value=s?s.acc:"";
   document.getElementById("esFire").value=s&&s.fire?"yes":"no";
+  document.getElementById("esNotes").value=s&&s.notes?s.notes:"";
   document.getElementById("esDel").style.display=s?"flex":"none";
+  editFittings=s&&s.fittings?JSON.parse(JSON.stringify(s.fittings)):[];
+  editAdvisories=s&&s.advisories?JSON.parse(JSON.stringify(s.advisories)):[];
+  renderEditFittings();
+  renderEditAdvisories();
   document.getElementById("m-site").classList.add("on");
 }
+
+function renderEditFittings(){
+  var h="";
+  editFittings.forEach(function(f,i){
+    h+='<div class="fititem"><div class="fi-info"><div class="fi-loc">'+esc(f.location)+'</div>'+
+       '<div class="fi-type">'+esc(f.type||"Emergency fitting")+(f.notes?' — '+esc(f.notes):'')+'</div></div>'+
+       '<div class="fi-acts"><button class="btn g sm" onclick="editFittingAt('+i+')">Edit</button>'+
+       '<button class="btn d sm" onclick="removeFitting('+i+')">×</button></div></div>';
+  });
+  document.getElementById("esFittings").innerHTML=h||'<div style="font-size:13px;color:var(--ink3);padding:8px 0">No fittings added yet.</div>';
+  document.getElementById("esFitCount").textContent=editFittings.length;
+}
+
+function addFitting(){
+  editingFittingIdx=null;
+  document.getElementById("efTitle").textContent="Add fitting";
+  document.getElementById("efLoc").value="";
+  document.getElementById("efType").value="";
+  document.getElementById("efNotes").value="";
+  document.getElementById("m-fitting").classList.add("on");
+}
+
+function editFittingAt(i){
+  editingFittingIdx=i;
+  var f=editFittings[i];
+  document.getElementById("efTitle").textContent="Edit fitting";
+  document.getElementById("efLoc").value=f.location||"";
+  document.getElementById("efType").value=f.type||"";
+  document.getElementById("efNotes").value=f.notes||"";
+  document.getElementById("m-fitting").classList.add("on");
+}
+
+function saveFitting(){
+  var loc=document.getElementById("efLoc").value.trim();
+  if(!loc) return alert("Enter a location or description for this fitting.");
+  var f={id:editingFittingIdx===null?uid():editFittings[editingFittingIdx].id,
+    location:loc,
+    type:document.getElementById("efType").value.trim()||"Emergency fitting",
+    notes:document.getElementById("efNotes").value.trim()};
+  if(editingFittingIdx===null) editFittings.push(f);
+  else editFittings[editingFittingIdx]=f;
+  closeM("m-fitting");
+  renderEditFittings();
+}
+
+function removeFitting(i){
+  if(!confirm("Remove this fitting? It will be gone from future tests.\n\nPast test records keep the data as it was tested.")) return;
+  editFittings.splice(i,1);
+  renderEditFittings();
+}
+
+function renderEditAdvisories(){
+  var h="";
+  editAdvisories.forEach(function(a,i){
+    var onReport=a.showOnReport!==false;
+    h+='<div class="advitem'+(onReport?" on-report":"")+'">'+
+       '<div class="adv-txt">'+esc(a.text)+'<br><span class="adv-badge">'+(onReport?"Shown on report":"Internal only")+'</span></div>'+
+       '<div class="adv-acts"><button class="btn g sm" onclick="editAdvisoryAt('+i+')">Edit</button>'+
+       '<button class="btn d sm" onclick="removeAdvisory('+i+')">×</button></div></div>';
+  });
+  document.getElementById("esAdvisories").innerHTML=h||'<div style="font-size:13px;color:var(--ink3);padding:8px 0">No advisories added yet.</div>';
+}
+
+var editingAdvisoryIdx=null;
+function addAdvisory(){
+  editingAdvisoryIdx=null;
+  var txt=prompt("Enter advisory text (recommendation for the managing agent):");
+  if(!txt||!txt.trim()) return;
+  editAdvisories.push({id:uid(),text:txt.trim(),showOnReport:true});
+  renderEditAdvisories();
+}
+
+function editAdvisoryAt(i){
+  editingAdvisoryIdx=i;
+  var a=editAdvisories[i];
+  var txt=prompt("Edit advisory:",a.text);
+  if(txt===null) return;
+  if(!txt.trim()){ removeAdvisory(i); return; }
+  a.text=txt.trim();
+  var show=confirm("Show this advisory on the report to the managing agent?\n\nOK = Show on report\nCancel = Internal only");
+  a.showOnReport=show;
+  renderEditAdvisories();
+}
+
+function removeAdvisory(i){
+  if(!confirm("Remove this advisory?")) return;
+  editAdvisories.splice(i,1);
+  renderEditAdvisories();
+}
+
 function saveSiteAdmin(){
   var n=document.getElementById("esName").value.trim();
   if(!n) return alert("Give the site a name.");
   var o={name:n,addr:document.getElementById("esAddr").value.trim(),
-    count:+document.getElementById("esCount").value||0,
+    fittings:editFittings,
+    count:editFittings.length,
     kinds:document.getElementById("esKinds").value.trim(),
     iso:document.getElementById("esIso").value.trim(),
     acc:document.getElementById("esAcc").value.trim(),
-    fire:document.getElementById("esFire").value==="yes"};
+    fire:document.getElementById("esFire").value==="yes",
+    notes:document.getElementById("esNotes").value.trim(),
+    advisories:editAdvisories};
   if(editingSiteId){
     var s=db.sites.filter(function(x){return x.id===editingSiteId;})[0];
     for(var k in o) s[k]=o[k];
   } else { o.id=uid(); db.sites.push(o); }
   save(); closeM("m-site"); renderAdmin(); render();
 }
+
 function deleteSite(){
   if(!editingSiteId) return;
-  if(!confirm("Remove this site from the round?")) return;
+  if(!confirm("Remove this site from the round?\n\nPast test records will keep this site's data as it was tested.")) return;
   db.sites=db.sites.filter(function(x){return x.id!==editingSiteId;});
   save(); closeM("m-site"); renderAdmin(); render();
 }
