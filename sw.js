@@ -1,7 +1,8 @@
-var CACHE_NAME = 'sr-el-v2';
+var CACHE_NAME = 'sr-el-v3'; /* v3: also caches sync-guard.js */
 var CACHE_URLS = [
   './',
   './index.html',
+  './sync-guard.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
 ];
 
