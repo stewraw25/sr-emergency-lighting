@@ -42,3 +42,7 @@ Sign in with your name and password (the same login as the SR Holiday Tracker). 
 the phone first, so the app keeps working with no signal, and are then synced to the SR Firebase database
 (`sr-lighting/v1`, the same project as the holiday tracker) so the office and every engineer see the same
 round. Only signed-in staff can read or write it. Back up regularly from **Menu → Back up data**.
+
+## Sync safety
+
+See [SYNC-HEALTH-NOTE.md](SYNC-HEALTH-NOTE.md) for how concurrent edits are merged and how conflict copies are kept.
