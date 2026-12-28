@@ -235,3 +235,19 @@ test("browser cannot read ETag: falls back to unconditional write + read-back; r
   assert.ok(["written", "merged"].includes(r.status));
   assert.equal(db.root.current.results.cs1.checked, true);
 });
+
+test("older app version overwriting a note this device already had: old app's change is merged in, not kept as this device's older value", async () => {
+  const { db, a, b } = await syncedPair();
+  a.edit(d => { d.sites[1].notes = "A earlier note"; });
+  await a.sync();
+  await b.sync();
+  const old = clone(db.root); delete old.rev; delete old.updatedAt; delete old.updatedBy;
+  old.sites[1].notes = "OLD APP note";
+  db.legacyPut(old);
+  b.edit(d => { d.current.results.cs1.note = "B new note"; });
+  const rb = await b.sync();
+  assert.equal(rb.status, "merged");
+  assert.equal(db.root.sites[1].notes, "OLD APP note");
+  assert.equal(db.root.current.results.cs1.note, "B new note");
+  assert.ok(db.root.rev >= 1);
+});

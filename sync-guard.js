@@ -414,8 +414,12 @@
           out = clone(local); status = "written";
         } else {
           /* the cloud moved on since this device last synced (or this device has no base yet) */
-          var base = (!st.base || st.baseRev > remoteRev) ? null : st.base;
-          /* baseRev > remoteRev means an older app version overwrote the record and dropped rev */
+          /* baseRev > remoteRev means an older app version overwrote the record and dropped rev.
+             The stored base is still the last shared record this device synced, so keep using it
+             as the merge base: a field the old app changed (and this device did not) is then taken
+             from the old app's record instead of being treated as a clash and kept as this
+             device's older value. */
+          var base = st.base || null;
           if (!localChanged && st.base && sameData(local, st.base)) {
             st.base = remoteData; st.baseRev = remoteRev;
             return { status: "clean", record: remoteData, conflicts: [], conflictCopies: [], state: st };

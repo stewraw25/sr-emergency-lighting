@@ -794,6 +794,18 @@ function applyRecord(d){
   if(!document.querySelector(".mod.on")&&!sheetOpen) render();
 }
 
+/* Same-field clash found while folding a sync result into edits made mid-sync:
+   keep both full versions on the phone and in the cloud, and tell the engineer. */
+function keepLocalMergeConflicts(sent, now, record, m){
+  var c={id:"c"+Date.now().toString(36)+"-"+clientId()+"-"+Math.random().toString(36).slice(2,6),
+    at:new Date().toISOString(), clientId:clientId(), reason:"concurrent edits",
+    paths:m.conflicts.map(function(x){ return x.path+": "+x.note; }), details:m.conflicts,
+    baseCopy:sent, deviceCopy:now, sharedCopy:record, mergedCopy:m.merged};
+  syncIO.saveConflictLocal(c);
+  Promise.resolve().then(function(){ return syncIO.putConflict(c.id,c); }).catch(function(){});
+  showConflictBanner({conflictCopies:[c]});
+}
+
 function runSync(){
   var b=loadBase();
   var state={base:b&&b.data, baseRev:b?b.rev:0, dirty:isDirty()||queueGet().some(isRootPut), clientId:clientId()};
@@ -801,10 +813,30 @@ function runSync(){
   return SRSyncGuard.sync(syncIO, snapshot(), state).then(function(res){
     setCloud(true);
     if(res.state) storeBase(res.state.base, res.state.baseRev);
-    var editedDuring=JSON.stringify(snapshot())!==before || !!pushTimer;
-    if(res.state && !res.state.dirty && !editedDuring){ try{ localStorage.removeItem(DIRTYKEY); }catch(e){} }
-    if(res.record && !editedDuring && !SRSyncGuard.sameData(res.record, snapshot())) applyRecord(res.record);
-    if(editedDuring){ markDirty(); syncAgain=true; }
+    /* A save still waiting on its debounce (pushTimer) is NOT an edit made during this
+       sync: that edit is already in the snapshot that was synced. Treating it as one used
+       to skip applying the merged record, mark the sync to run again straight away (a
+       tight loop of cloud reads for ~0.9s), and then let the delayed save write this
+       phone's pre-merge copy back over the merged record. Only a real change to the
+       local data while the sync was in flight counts. */
+    var now=snapshot(), editedDuring=JSON.stringify(now)!==before;
+    if(editedDuring){
+      /* Edited while syncing: fold the sync result (which may carry another device's
+         changes) into the newer local data instead of dropping either side. */
+      if(res.record && !SRSyncGuard.sameData(res.record, now)){
+        var sent=JSON.parse(before);
+        var m=SRSyncGuard.merge3(sent, now, res.record);
+        applyRecord(m.merged);
+        if(m.conflicts && m.conflicts.length) keepLocalMergeConflicts(sent, now, res.record, m);
+      }
+      markDirty();
+      /* the pending debounced save will upload it; otherwise run once more */
+      if(!pushTimer) syncAgain=true;
+    } else {
+      if(res.state && !res.state.dirty){ try{ localStorage.removeItem(DIRTYKEY); }catch(e){} }
+      if(res.record && !SRSyncGuard.sameData(res.record, snapshot())) applyRecord(res.record);
+      if(pushTimer) markDirty(); /* debounced save still to go up */
+    }
     var q=queueGet(); if(q.some(isRootPut) && !editedDuring) queuePut(q.filter(function(op){ return !isRootPut(op); }));
     if(res.conflictCopies && res.conflictCopies.length) showConflictBanner(res);
     return res;
